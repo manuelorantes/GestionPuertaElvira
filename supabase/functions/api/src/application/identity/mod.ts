@@ -37,6 +37,8 @@ import {
 
 export * from './errors.ts';
 export * from './ports.ts';
+export * from './student-accounts.ts';
+export * from './club-web.ts';
 
 export interface AuthenticatedUser {
   id: string;

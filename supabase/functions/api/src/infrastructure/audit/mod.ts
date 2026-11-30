@@ -116,6 +116,13 @@ export class AuditLabels {
     'PUT /api/admin/users/:id/teacher': 'Vincular cuenta a un profesor',
     'POST /api/admin/users/:id/emails': 'Añadir email a una cuenta',
     'DELETE /api/admin/users/:id/emails': 'Quitar email de una cuenta',
+    'POST /api/admin/student-accounts': 'Crear cuenta de alumno',
+    'POST /api/admin/student-accounts/pending': 'Crear las cuentas de alumnos pendientes',
+    'PUT /api/admin/student-accounts/:id/username': 'Cambiar el usuario de un alumno',
+    'POST /api/admin/student-accounts/:id/password-reset': 'Restablecer la contraseña de un alumno',
+    'POST /api/admin/student-accounts/:id/disable': 'Desactivar cuenta de alumno',
+    'POST /api/admin/student-accounts/:id/enable': 'Reactivar cuenta de alumno',
+    'PUT /api/club-web/password': 'Cambiar contraseña desde la web del club',
     'PUT /api/teacher/roll-calls/:groupId/:date': 'Pasar lista',
     'PUT /api/admin/roll-calls/:groupId/:date': 'Pasar lista',
     'POST /api/teacher/activities/:dutyId/:date/done': 'Confirmar una actividad del club',
@@ -181,6 +188,7 @@ export class AuditLabels {
     equipment_purchase: 'Compra de material',
     classes_group: 'Grupo',
     identity_user: 'Usuario',
+    identity_student_account: 'Cuenta de alumno',
     payroll_proposed_month: 'Mes de horas propuesto',
     payroll_holiday: 'Festivo',
     payroll_duty: 'Turno de encargado',
@@ -280,6 +288,11 @@ export async function startAuditAction(
     signature(user)
   }, true),
     set_config('audit.label', ${action.label}, true), set_config('audit.category', ${action.category}, true)`;
+}
+
+/** Firma la acción en curso en nombre de quien llama sin cuenta propia (p. ej. «Web del club»). */
+export async function signAuditActionAs(tx: Sql, name: string): Promise<void> {
+  await tx`SELECT set_config('audit.user_name', ${[...name].slice(0, 120).join('')}, true)`;
 }
 
 /** Precisa el nombre de la acción en curso con lo que solo se sabe dentro de la petición (p. ej. el motivo). */

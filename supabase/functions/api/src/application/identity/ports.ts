@@ -5,9 +5,13 @@ import type {
   Session,
   SessionId,
   SessionTokenHash,
+  StudentAccount,
+  StudentAccountId,
+  StudentLink,
   TeacherLink,
   User,
   UserId,
+  Username,
 } from '../../domain/identity/mod.ts';
 
 export interface UserRepository {
@@ -59,11 +63,16 @@ export interface TemporaryPasswordGenerator {
   generate(): PlainPassword;
 }
 
+/** Con qué se intenta entrar: el email de una cuenta del personal o el usuario de un alumno. */
+export interface LoginIdentifier {
+  readonly value: string;
+}
+
 export interface LoginAttemptLimiter {
   /** @throws TooManyLoginAttempts */
-  assertCanAttempt(email: EmailAddress, clientIp: string): Promise<void>;
-  recordFailure(email: EmailAddress, clientIp: string): Promise<void>;
-  reset(email: EmailAddress): Promise<void>;
+  assertCanAttempt(identifier: LoginIdentifier, clientIp: string): Promise<void>;
+  recordFailure(identifier: LoginIdentifier, clientIp: string): Promise<void>;
+  reset(identifier: LoginIdentifier): Promise<void>;
 }
 
 export type SecurityOutcome = 'success' | 'failure';
@@ -71,4 +80,39 @@ export type SecurityOutcome = 'success' | 'failure';
 /** Registro de eventos de seguridad. Nunca recibe emails ni contraseñas. */
 export interface SecurityEventLog {
   record(event: string, outcome: SecurityOutcome, userId?: UserId | null): Promise<void>;
+}
+
+export interface StudentAccountRepository {
+  find(id: StudentAccountId): Promise<StudentAccount | null>;
+  findByStudent(student: StudentLink): Promise<StudentAccount | null>;
+  findByUsername(username: Username): Promise<StudentAccount | null>;
+  save(account: StudentAccount): Promise<void>;
+}
+
+/** Alumno de alta del club: no es socio provisional y no se ha dado de baja. */
+export interface ClubMember {
+  student: StudentLink;
+  fullName: string;
+  memberNumber: number;
+}
+
+/** Fichas de alumnos (contexto de alumnado) vistas desde las cuentas de la web del club. */
+export interface ClubStudents {
+  /** El alumno si está de alta en ese momento; null si es provisional, está de baja o no existe. */
+  activeMember(student: StudentLink, at: Date): Promise<ClubMember | null>;
+  /** Alumnos de alta en ese momento que todavía no tienen cuenta, por número de socio. */
+  activeWithoutAccount(at: Date): Promise<ClubMember[]>;
+}
+
+/** Último acceso de cada cuenta de alumno (fuera del historial: entrar no es un cambio de datos). */
+export interface StudentAccountActivity {
+  recordLogin(account: StudentAccountId, at: Date): Promise<void>;
+}
+
+/**
+ * Registro de lo que pasa con los accesos a la web del club. Solo va al log: nunca recibe usuarios, emails ni
+ * contraseñas, solo el identificador del alumno o del profesor.
+ */
+export interface ClubWebAccessLog {
+  record(event: string, outcome: SecurityOutcome, subject?: string | null): void;
 }
