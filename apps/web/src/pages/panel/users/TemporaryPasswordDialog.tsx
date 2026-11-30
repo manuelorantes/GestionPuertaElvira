@@ -7,10 +7,13 @@ import { Dialog } from '@/shared/ui/Dialog';
 /** Contraseña temporal recién generada: se muestra solo ahora para entregarla en persona. */
 export function TemporaryPasswordDialog({
   user,
+  username,
   password,
   onClose,
 }: {
   user: string;
+  /** Usuario con el que entra un alumno en la web del club, para entregarlo junto a la contraseña. */
+  username?: string;
   password: string;
   onClose: () => void;
 }) {
@@ -31,6 +34,11 @@ export function TemporaryPasswordDialog({
           Contraseña temporal de <strong>{user}</strong>. Solo se muestra ahora: entrégala en
           persona. Tendrá que cambiarla al entrar.
         </p>
+        {username && (
+          <p className="text-sm">
+            Usuario: <strong className="font-mono">{username}</strong>
+          </p>
+        )}
         <div className="flex items-center gap-2">
           <code
             aria-label="Contraseña temporal"

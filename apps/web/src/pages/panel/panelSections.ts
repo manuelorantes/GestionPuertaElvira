@@ -117,7 +117,8 @@ export const PANEL_SECTIONS: PanelSection[] = [
     label: 'Usuarios',
     icon: UserCog,
     path: '/panel/usuarios',
-    roles: ['superadministrator'],
+    // Administración solo ve la pestaña de alumnos (las cuentas de la web del club).
+    roles: ['superadministrator', 'administrator'],
   },
   {
     id: 'sistema',
