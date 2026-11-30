@@ -138,12 +138,15 @@ describe('cambio de contraseña obligatorio', () => {
     );
   });
 
-  it('shows the history section only to superadministrators', async () => {
+  it('shows the history section only to superadministrators, and Users (students only) to administration', async () => {
     mockApi({ 'GET /api/auth/me': [200, { user: ADMIN }] });
     renderApp('/panel');
     const nav = await screen.findByRole('navigation', { name: 'Secciones' });
     expect(within(nav).queryByRole('link', { name: /Historial/ })).not.toBeInTheDocument();
-    expect(within(nav).queryByRole('link', { name: /Usuarios/ })).not.toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: /Usuarios/ })).toHaveAttribute(
+      'href',
+      '/panel/usuarios',
+    );
     expect(screen.getByText('Administración')).toBeInTheDocument();
   });
 

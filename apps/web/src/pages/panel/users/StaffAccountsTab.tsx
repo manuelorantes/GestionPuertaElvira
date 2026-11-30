@@ -1,6 +1,5 @@
 import { KeyRound, LogIn, Mail, Power, UserPlus } from 'lucide-react';
 import { useState } from 'react';
-import { Navigate } from 'react-router';
 
 import { apiErrorMessage } from '@/features/auth/apiErrorMessage';
 import { canTeach, ROLE_LABEL, type Role } from '@/features/auth/api';
@@ -19,7 +18,7 @@ import { Alert } from '@/shared/ui/Alert';
 import { Badge } from '@/shared/ui/Badge';
 import { Card } from '@/shared/ui/Card';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
-import { SectionHeader } from '@/shared/ui/SectionHeader';
+import { Button } from '@/shared/ui/Button';
 import { SortHeader } from '@/shared/ui/SortHeader';
 import { ToggleButton } from '@/shared/ui/ToggleButton';
 import { useToast } from '@/shared/ui/Toast';
@@ -115,8 +114,11 @@ function dialogMessage(pending: NonNullable<Pending>): string {
   }
 }
 
-/** Cuentas de usuario (solo superadministración): última conexión, rol, contraseña y desactivación. */
-export function UsersPage() {
+/**
+ * Usuarios → Personal (solo superadministración): cuentas del panel con su última conexión, rol, contraseña y
+ * desactivación.
+ */
+export function StaffAccountsTab() {
   const session = useSession().data;
   const users = useUsers();
   const toast = useToast();
@@ -136,8 +138,6 @@ export function UsersPage() {
   const link = useUserMutation(({ id, teacherId }: { id: string; teacherId: string | null }) =>
     linkTeacher(id, teacherId),
   );
-
-  if (session && session.role !== 'superadministrator') return <Navigate to="/panel" replace />;
 
   const all = users.data ?? [];
   const shown = sorted(filter === 'all' ? all : all.filter((u) => u.status === filter), sort);
@@ -168,33 +168,29 @@ export function UsersPage() {
   }
 
   return (
-    <main className="mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
-      <SectionHeader
-        eyebrow={`${activeCount} ${activeCount === 1 ? 'cuenta activa' : 'cuentas activas'}`}
-        title="Usuarios"
-        action={{
-          label: 'Nueva cuenta',
-          icon: <UserPlus aria-hidden size={18} />,
-          onClick: () => setCreating(true),
-        }}
-      />
+    <>
       <Card className="overflow-hidden">
-        <div
-          role="group"
-          aria-label="Estado"
-          className="flex flex-wrap gap-1.5 border-b border-line px-5 py-3"
-        >
-          {FILTERS.map((f) => (
-            <ToggleButton
-              key={f.id}
-              tone="ink"
-              pressed={filter === f.id}
-              onClick={() => setFilter(f.id)}
-              className="h-9 rounded-full font-medium"
-            >
-              {f.label}
-            </ToggleButton>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+          <div role="group" aria-label="Estado" className="flex flex-wrap items-center gap-1.5">
+            {FILTERS.map((f) => (
+              <ToggleButton
+                key={f.id}
+                tone="ink"
+                pressed={filter === f.id}
+                onClick={() => setFilter(f.id)}
+                className="h-9 rounded-full font-medium"
+              >
+                {f.label}
+              </ToggleButton>
+            ))}
+            <span className="ml-2 text-sm text-ink-muted">
+              {activeCount} {activeCount === 1 ? 'cuenta activa' : 'cuentas activas'}
+            </span>
+          </div>
+          <Button onClick={() => setCreating(true)}>
+            <UserPlus aria-hidden size={18} />
+            Nueva cuenta
+          </Button>
         </div>
         {(role.isError || link.isError) && (
           <div className="px-5 pt-4">
@@ -404,6 +400,6 @@ export function UsersPage() {
           onClose={() => setTemporary(null)}
         />
       )}
-    </main>
+    </>
   );
 }
