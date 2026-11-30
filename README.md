@@ -57,6 +57,18 @@ make user-role ARGS="junta@ejemplo.es teacher"
 La contraseña temporal se muestra una sola vez: hay que entregarla en persona,
 y la persona tendrá que cambiarla al entrar.
 
+### Cuentas de alumnos para la web del club
+
+Los alumnos entran en la web del club (`club-ajedrez-puerta-elvira`) con un usuario `nombre.apellido` y una
+contraseña que se gestionan aquí, en **Usuarios → Alumnos** (administración y superadministración).
+Los profesores entran en la web con su cuenta de Gestión vinculada a su ficha.
+Estas cuentas nunca dan acceso al panel.
+
+La web llama a `/api/club-web/*` con la clave `CLUB_WEB_SERVICE_KEY` (en local ya viene puesta en `compose.yaml`).
+Cómo se usa desde la web: `club-ajedrez-puerta-elvira/docs/gestion-api.md`.
+Decisiones: [cuentas de alumnos](specs/decisions/cuentas-de-alumnos-separadas-del-personal.md) y
+[acceso de servicio](specs/decisions/acceso-de-servicio-para-la-web-del-club.md).
+
 ## Día a día
 
 | Comando | Qué hace |

@@ -163,7 +163,10 @@ vinculado no hay botón.
 - **THEN** entra en administración
 
 ### Requirement: Sección Usuarios
-Superadministración MUST tener una sección «Usuarios», que nadie más ve, con todas las cuentas: nombre, email,
+La sección «Usuarios» MUST tener dos pestañas: «Personal», con las cuentas del panel, y «Alumnos», con las cuentas de
+los alumnos para la web del club (ver la spec de cuentas de alumnos). Superadministración ve las dos; administración
+solo ve «Alumnos»; el profesorado y el asistente no ven la sección.
+En «Personal», que solo ve superadministración, MUST estar todas las cuentas del panel: nombre, email,
 rol, estado (activa o desactivada, y si tiene contraseña temporal) y última conexión (último inicio de sesión
 o actividad; «Nunca» si no ha entrado). Por defecto muestra las activas, con filtros Activos, Desactivados y
 Todos. La lista MUST poder ordenarse desde las cabeceras por usuario (por defecto, de la A a la Z), rol, estado o
