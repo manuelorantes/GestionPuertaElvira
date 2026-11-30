@@ -12,6 +12,7 @@ import {
 } from '../../domain/identity/mod.ts';
 import {
   type LoginAttemptLimiter,
+  type LoginIdentifier,
   type SessionRepository,
   type TeacherAccounts,
   TooManyLoginAttempts,
@@ -152,7 +153,7 @@ export class SqlSessionRepository implements SessionRepository {
 }
 
 /**
- * Intentos de acceso fallidos por email (hash, nunca el email en claro) y por IP, en ventanas de 15 minutos:
+ * Intentos de acceso fallidos por email o usuario (hash, nunca en claro) y por IP, en ventanas de 15 minutos:
  * 5 por email y 30 por IP (frena el «password spraying»). Tabla `identity_login_attempt`.
  */
 export class SqlLoginAttemptLimiter implements LoginAttemptLimiter {
@@ -165,10 +166,10 @@ export class SqlLoginAttemptLimiter implements LoginAttemptLimiter {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  async assertCanAttempt(email: EmailAddress, clientIp: string): Promise<void> {
+  async assertCanAttempt(identifier: LoginIdentifier, clientIp: string): Promise<void> {
     for (
       const [key, limit] of [
-        [await emailKey(email), SqlLoginAttemptLimiter.PER_EMAIL],
+        [await identifierKey(identifier), SqlLoginAttemptLimiter.PER_EMAIL],
         [ipKey(clientIp), SqlLoginAttemptLimiter.PER_IP],
       ] as const
     ) {
@@ -183,10 +184,10 @@ export class SqlLoginAttemptLimiter implements LoginAttemptLimiter {
     }
   }
 
-  async recordFailure(email: EmailAddress, clientIp: string): Promise<void> {
+  async recordFailure(identifier: LoginIdentifier, clientIp: string): Promise<void> {
     const now = this.now();
     const windowStart = new Date(now.getTime() - SqlLoginAttemptLimiter.WINDOW_SECONDS * 1000);
-    for (const key of [await emailKey(email), ipKey(clientIp)]) {
+    for (const key of [await identifierKey(identifier), ipKey(clientIp)]) {
       await this.sql`
         INSERT INTO identity_login_attempt (key, failures, window_started_at) VALUES (${key}, 1, ${now})
         ON CONFLICT (key) DO UPDATE SET
@@ -195,8 +196,10 @@ export class SqlLoginAttemptLimiter implements LoginAttemptLimiter {
     }
   }
 
-  async reset(email: EmailAddress): Promise<void> {
-    await this.sql`DELETE FROM identity_login_attempt WHERE key = ${await emailKey(email)}`;
+  async reset(identifier: LoginIdentifier): Promise<void> {
+    await this.sql`DELETE FROM identity_login_attempt WHERE key = ${await identifierKey(
+      identifier,
+    )}`;
   }
 
   /** Las pruebas repetidas no deben quedar bloqueadas por intentos de ejecuciones anteriores. */
@@ -205,8 +208,9 @@ export class SqlLoginAttemptLimiter implements LoginAttemptLimiter {
   }
 }
 
-async function emailKey(email: EmailAddress): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email.value));
+/** Email o usuario de alumno (nunca coinciden: el usuario no lleva «@»), siempre como hash. */
+async function identifierKey(identifier: LoginIdentifier): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(identifier.value));
   return `email:${
     [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
   }`;

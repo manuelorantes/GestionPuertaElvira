@@ -8,6 +8,7 @@ import { TEST_CONFIG } from '../support/http.ts';
 const NOT_CHANGING_DATA = [
   'POST /api/auth/login',
   'POST /api/auth/logout',
+  'POST /api/club-web/login',
   'POST /api/admin/groups/resolve-schedule',
   'POST /api/admin/billing/quote',
   'POST /api/admin/billing/payments/on-account/quote',

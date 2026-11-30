@@ -12,6 +12,7 @@ import {
 } from '../../src/domain/identity/mod.ts';
 import {
   type LoginAttemptLimiter,
+  type LoginIdentifier,
   type PasswordHasher,
   type SecurityEventLog,
   type SecurityOutcome,
@@ -137,20 +138,20 @@ export class InMemoryLoginAttemptLimiter implements LoginAttemptLimiter {
 
   constructor(private readonly maxFailures = 5) {}
 
-  assertCanAttempt(email: EmailAddress): Promise<void> {
-    if ((this.failures.get(email.value) ?? 0) >= this.maxFailures) {
+  assertCanAttempt(identifier: LoginIdentifier): Promise<void> {
+    if ((this.failures.get(identifier.value) ?? 0) >= this.maxFailures) {
       return Promise.reject(new TooManyLoginAttempts(900));
     }
     return Promise.resolve();
   }
 
-  recordFailure(email: EmailAddress): Promise<void> {
-    this.failures.set(email.value, (this.failures.get(email.value) ?? 0) + 1);
+  recordFailure(identifier: LoginIdentifier): Promise<void> {
+    this.failures.set(identifier.value, (this.failures.get(identifier.value) ?? 0) + 1);
     return Promise.resolve();
   }
 
-  reset(email: EmailAddress): Promise<void> {
-    this.failures.delete(email.value);
+  reset(identifier: LoginIdentifier): Promise<void> {
+    this.failures.delete(identifier.value);
     return Promise.resolve();
   }
 }
