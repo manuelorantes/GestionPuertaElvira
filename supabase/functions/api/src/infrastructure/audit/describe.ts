@@ -9,6 +9,7 @@ const HIDDEN = new Set([
   'taken_at',
   'written_at',
   'password_changed_at',
+  'password_hash',
   'teacher_linked_at',
   'attachment_key',
   'document_key',
@@ -154,6 +155,8 @@ export function titleOf(
       return text(row, 'full_name');
     case 'identity_user':
       return join(text(row, 'full_name'), text(row, 'email'));
+    case 'identity_student_account':
+      return join(text(row, 'username'), student());
     case 'classes_group':
     case 'equipment_product':
     case 'accounting_category':

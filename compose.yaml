@@ -18,6 +18,8 @@ services:
       SESSION_COOKIE_NAME: pe_session
       SESSION_COOKIE_SECURE: "0"
       PASSWORD_HASH_COST: "${PASSWORD_HASH_COST:-10}"
+      # Clave de la web del club para /api/club-web/* (solo desarrollo; en producción, secreto de GitHub).
+      CLUB_WEB_SERVICE_KEY: "${CLUB_WEB_SERVICE_KEY:-desarrollo-web-del-club-0123456789abcdef}"
       # Adjuntos de facturas en local (ignorado por git); en producción, Supabase Storage.
       DOCUMENT_STORAGE_DIR: /app/supabase/functions/api/.storage
     volumes:

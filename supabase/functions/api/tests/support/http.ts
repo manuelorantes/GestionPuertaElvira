@@ -11,12 +11,16 @@ import { createDb, type Db } from '../../src/infrastructure/persistence/sql.ts';
 
 export const PASSWORD = 'torre-de-marfil';
 
+/** Clave con la que la web del club llama a las rutas `service` en los tests. */
+export const CLUB_WEB_SERVICE_KEY = 'clave-de-pruebas-de-la-web-del-club-0123456789';
+
 export const TEST_CONFIG: Config = {
   databaseUrl: Deno.env.get('TEST_DATABASE_URL') ??
     'postgresql://club:club@postgres:5432/club_test',
   sessionCookieName: 'pe_session',
   sessionCookieSecure: false,
   passwordHashCost: 4,
+  clubWebServiceKey: CLUB_WEB_SERVICE_KEY,
   documents: { kind: 'local', directory: '/tmp/puerta-elvira-test-documents' },
 };
 

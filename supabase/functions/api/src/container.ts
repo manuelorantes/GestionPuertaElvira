@@ -11,6 +11,8 @@ import {
 } from './infrastructure/accounting/storage.ts';
 import { registerAuditRoutes } from './infrastructure/audit/routes.ts';
 import { registerUserRoutes } from './infrastructure/identity/users-routes.ts';
+import { registerStudentAccountRoutes } from './infrastructure/identity/student-accounts-routes.ts';
+import { registerClubWebRoutes } from './infrastructure/identity/club-web-routes.ts';
 import { registerBillingRoutes } from './infrastructure/billing/routes.ts';
 import { registerEquipmentRoutes } from './infrastructure/equipment/routes.ts';
 import { registerClassRoutes } from './infrastructure/classes/routes.ts';
@@ -38,6 +40,8 @@ export interface Config {
   sessionCookieSecure: boolean;
   /** Coste de bcrypt: 10 en producción; los tests lo bajan. */
   passwordHashCost: number;
+  /** Clave que la web del club envía a las rutas `service` (al menos 32 caracteres); null si no se usa. */
+  clubWebServiceKey: string | null;
   /** Adjuntos de facturas: carpeta local, o bucket privado de Supabase Storage en producción. */
   documents: { kind: 'local'; directory: string } | {
     kind: 'supabase';
@@ -59,6 +63,7 @@ export function configFromEnv(env: (name: string) => string | undefined = Deno.e
     sessionCookieName: env('SESSION_COOKIE_NAME') ?? '__Host-pe_session',
     sessionCookieSecure: (env('SESSION_COOKIE_SECURE') ?? '1') !== '0',
     passwordHashCost: Number(env('PASSWORD_HASH_COST') ?? 10),
+    clubWebServiceKey: serviceKey(env('CLUB_WEB_SERVICE_KEY')),
     documents: env('DOCUMENT_STORAGE_DIR')
       ? { kind: 'local', directory: env('DOCUMENT_STORAGE_DIR') ?? '' }
       : {
@@ -68,6 +73,14 @@ export function configFromEnv(env: (name: string) => string | undefined = Deno.e
         bucket: env('DOCUMENT_BUCKET') ?? 'documentos',
       },
   };
+}
+
+function serviceKey(value: string | undefined): string | null {
+  if (!value) return null;
+  if (value.length < 32) {
+    throw new Error('CLUB_WEB_SERVICE_KEY debe tener al menos 32 caracteres aleatorios.');
+  }
+  return value;
 }
 
 /** Monta la aplicación completa: cada contexto registra sus rutas aquí, en el orden de los prefijos. */
@@ -84,6 +97,7 @@ export function buildApp(
     hasher: new BcryptPasswordHasher(config.passwordHashCost),
     tokens: new RandomSessionTokenGenerator(),
     temporaryPasswords: new RandomTemporaryPasswordGenerator(),
+    clubWebServiceKey: config.clubWebServiceKey,
   });
 
   const checkHealth = new CheckHealth(new SqlDatabaseHealth(db));
@@ -116,6 +130,8 @@ export function buildApp(
   registerReconciliationRoutes(api);
   registerAuditRoutes(api);
   registerUserRoutes(api);
+  registerStudentAccountRoutes(api);
+  registerClubWebRoutes(api);
   registerImportRoutes(api);
   registerDashboardRoutes(api);
   registerAttendanceRoutes(api);

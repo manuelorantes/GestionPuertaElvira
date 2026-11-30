@@ -77,3 +77,40 @@ export class TeacherAlreadyLinked extends Error {
     this.name = 'TeacherAlreadyLinked';
   }
 }
+
+export class StudentAccountNotFound extends Error {
+  constructor() {
+    super('No existe esa cuenta de alumno.');
+    this.name = 'StudentAccountNotFound';
+  }
+}
+
+export class StudentAccountAlreadyExists extends Error {
+  constructor() {
+    super('Este alumno ya tiene cuenta.');
+    this.name = 'StudentAccountAlreadyExists';
+  }
+}
+
+/** Solo los alumnos de alta (no los provisionales ni los de baja) pueden tener cuenta. */
+export class StudentNotEligible extends Error {
+  constructor() {
+    super('Solo los alumnos de alta, con número de socio, pueden tener cuenta.');
+    this.name = 'StudentNotEligible';
+  }
+}
+
+export class UsernameAlreadyTaken extends Error {
+  constructor(readonly username: string) {
+    super(`Ya hay otra cuenta con el usuario «${username}».`);
+    this.name = 'UsernameAlreadyTaken';
+  }
+}
+
+/** Usuario o email desconocido, contraseña incorrecta, cuenta desactivada o alumno de baja: se informa igual. */
+export class InvalidClubWebCredentials extends Error {
+  constructor() {
+    super('Usuario o contraseña incorrectos.');
+    this.name = 'InvalidClubWebCredentials';
+  }
+}

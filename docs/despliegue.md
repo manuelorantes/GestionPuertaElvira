@@ -47,6 +47,7 @@ En el repositorio, las **variables** van en *Settings → Secrets and variables 
 | Secreto (`produccion`) | `SUPABASE_ACCESS_TOKEN` | el token personal de la CLI |
 | Secreto (`produccion`) | `SUPABASE_DB_URL` | la URL del *session pooler* (5432) |
 | Secreto (`produccion`) | `SUPABASE_POOLER_URL` | la URL del *transaction pooler* (6543), con `?sslmode=require` |
+| Secreto (`produccion`) | `CLUB_WEB_SERVICE_KEY` | clave para la web del club (`/api/club-web/*`): al menos 32 caracteres aleatorios, p. ej. `openssl rand -hex 32`. La misma va en Vercel como `GESTION_SERVICE_KEY`. Opcional: sin ella, esas rutas responden 401 |
 | Secreto (`produccion`) | `BACKUP_PASSPHRASE` | contraseña larga para cifrar las copias de seguridad (guárdala en el gestor de contraseñas) |
 
 La función recibe sola `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`; el workflow le fija el resto

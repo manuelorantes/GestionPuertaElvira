@@ -104,6 +104,10 @@ export class WeakPassword extends Error {
   static sameAsEmail(): WeakPassword {
     return new WeakPassword('La contraseña no puede ser igual que tu email.');
   }
+
+  static sameAsUsername(): WeakPassword {
+    return new WeakPassword('La contraseña no puede ser igual que tu usuario.');
+  }
 }
 
 export class PasswordPolicy {
@@ -375,3 +379,5 @@ export class User {
     return events;
   }
 }
+
+export * from './student-account.ts';

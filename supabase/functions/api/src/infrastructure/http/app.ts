@@ -1,3 +1,5 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+
 import { type Context, Hono } from '@hono/hono';
 import type { TransactionSql } from 'postgres';
 
@@ -11,7 +13,7 @@ import {
   type SessionTokenGenerator,
   type TemporaryPasswordGenerator,
 } from '../../application/identity/mod.ts';
-import { AuditLabels, startAuditAction } from '../audit/mod.ts';
+import { AuditLabels, signAuditActionAs, startAuditAction } from '../audit/mod.ts';
 import { SqlSessionRepository, SqlUserRepository } from '../persistence/identity.ts';
 import { type Db, inTransaction } from '../persistence/sql.ts';
 import { Logger } from '../logging/mod.ts';
@@ -32,6 +34,8 @@ export interface AppDeps {
   hasher: PasswordHasher;
   tokens: SessionTokenGenerator;
   temporaryPasswords: TemporaryPasswordGenerator;
+  /** Clave con la que la web del club llama a las rutas `service`; null si no está configurada. */
+  clubWebServiceKey: string | null;
 }
 
 /** Lo que una petición autenticada (o anónima) tiene a su disposición: su transacción, su log y su usuario. */
@@ -55,6 +59,8 @@ export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
  * profesorado; solo lectura (ver specs/decisions/profesorado-lee-datos-del-club.md).
  * `auditReader`: consultas del historial, de superadministración y del asistente; solo lectura (deshacer y volver a
  * un punto siguen siendo de superadministración).
+ * `service`: la web del club, de servidor a servidor, con su clave en `Authorization: Bearer`; nunca con la cookie
+ * del panel (ver specs/decisions/acceso-de-servicio-para-la-web-del-club.md).
  */
 export type Access =
   | 'public'
@@ -63,7 +69,8 @@ export type Access =
   | 'superadmin'
   | 'teacher'
   | 'clubReader'
-  | 'auditReader';
+  | 'auditReader'
+  | 'service';
 
 export interface RouteOptions {
   method: Method;
@@ -155,11 +162,14 @@ export class ApiApp {
       const scope = c.get('scope');
       try {
         enforceJsonPolicy(c, options);
-        enforceAccess(scope.user, options);
-        await startAuditAction(scope.tx, scope.user, {
+        const asService = options.access === 'service';
+        if (asService) enforceServiceKey(c, this.deps.clubWebServiceKey);
+        else enforceAccess(scope.user, options);
+        await startAuditAction(scope.tx, asService ? null : scope.user, {
           label: AuditLabels.route(options.method, options.path) ?? 'Cambio de datos',
           category: AuditLabels.category(options.path),
         });
+        if (asService) await signAuditActionAs(scope.tx, 'Web del club');
         return await handler(c, scope);
       } catch (error) {
         if (isOperationalError(error)) return toErrorResponse(error, scope.log);
@@ -249,6 +259,20 @@ function enforceAccess(user: AuthenticatedUser | null, options: RouteOptions): v
       'Tienes que cambiar tu contraseña temporal antes de continuar.',
     );
   }
+}
+
+/**
+ * Las rutas `service` solo las llama la web del club con su clave. Se comparan los SHA-256 en tiempo constante para
+ * no revelar la clave por el tiempo de respuesta. Sin clave configurada, nadie pasa.
+ */
+function enforceServiceKey(c: ApiContext, expected: string | null): void {
+  const given = /^Bearer\s+(\S+)$/.exec(c.req.header('authorization') ?? '')?.[1] ?? null;
+  if (expected === null || given === null || !sameSecret(given, expected)) throw httpError(401);
+}
+
+function sameSecret(given: string, expected: string): boolean {
+  const digest = (value: string) => createHash('sha256').update(value).digest();
+  return timingSafeEqual(digest(given), digest(expected));
 }
 
 /** Profesor de la sesión en una ruta con acceso `teacher` (nunca llega por parámetro). */
