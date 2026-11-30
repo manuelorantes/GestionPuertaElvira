@@ -108,6 +108,7 @@ const LABELS: Record<string, string> = {
   start_year: 'Temporada',
   role: 'Rol',
   must_change_password: 'Debe cambiar la contraseña',
+  username: 'Usuario',
   attachment_name: 'Documento',
   attachment_type: 'Tipo de documento',
   attachment_bytes: 'Tamaño del documento',
@@ -202,6 +203,7 @@ const VALUES: Record<string, Record<string, string>> = {
   'attendance_activity_check.kind': { done: 'Hecha', confirmed: 'Dada por buena' },
   'equipment_order.status': { reserved: 'Reservado', ordered: 'Pedido', cancelled: 'Cancelado' },
   'identity_user.status': { active: 'Activa', disabled: 'Desactivada' },
+  'identity_student_account.status': { active: 'Activa', disabled: 'Desactivada' },
   'payroll_session.source': { manual: 'A mano', schedule: 'Del horario' },
 };
 
